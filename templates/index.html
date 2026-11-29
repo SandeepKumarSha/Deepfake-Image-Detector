@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deepfake Image Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ── Header ─────────────────────────────────── */
+        header {
+            text-align: center;
+            padding: 50px 20px 30px;
+        }
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5, #ff6fd8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        header p {
+            font-size: 1rem;
+            color: #9e9eb8;
+        }
+
+        /* ── Card ────────────────────────────────────── */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 560px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ── Upload Area ─────────────────────────────── */
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-area:hover, .upload-area.drag-over {
+            border-color: #3a7bd5;
+            background: rgba(58, 123, 213, 0.08);
+        }
+        .upload-area svg {
+            width: 48px;
+            height: 48px;
+            fill: #3a7bd5;
+            margin-bottom: 12px;
+        }
+        .upload-area p {
+            font-size: 0.95rem;
+            color: #9e9eb8;
+        }
+        .upload-area p span {
+            color: #3a7bd5;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* ── Preview ─────────────────────────────────── */
+        .preview-container {
+            display: none;
+            margin-top: 24px;
+            text-align: center;
+        }
+        .preview-container img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .file-name {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #9e9eb8;
+        }
+
+        /* ── Button ──────────────────────────────────── */
+        .btn {
+            display: block;
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+        }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── Loader ──────────────────────────────────── */
+        .loader {
+            display: none;
+            margin: 24px auto 0;
+            width: 40px; height: 40px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #3a7bd5;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Result ──────────────────────────────────── */
+        .result {
+            display: none;
+            margin-top: 28px;
+            text-align: center;
+        }
+        .result-label {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .result-label.real { color: #00e676; }
+        .result-label.fake { color: #ff5252; }
+
+        .confidence {
+            font-size: 1rem;
+            color: #bdbdbd;
+            margin-bottom: 20px;
+        }
+
+        /* Probability bars */
+        .prob-bars { width: 100%; }
+        .prob-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 12px;
+        }
+        .prob-name {
+            width: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: right;
+        }
+        .prob-track {
+            flex: 1;
+            height: 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .prob-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.6s ease;
+        }
+        .prob-fill.real-bar { background: linear-gradient(90deg, #00e676, #69f0ae); }
+        .prob-fill.fake-bar { background: linear-gradient(90deg, #ff5252, #ff8a80); }
+        .prob-val {
+            width: 55px;
+            font-size: 0.85rem;
+            color: #bdbdbd;
+        }
+
+        /* ── Reset link ──────────────────────────────── */
+        .reset-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #3a7bd5;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* ── Footer ──────────────────────────────────── */
+        footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* ── Error ───────────────────────────────────── */
+        .error-msg {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(255, 82, 82, 0.15);
+            border: 1px solid rgba(255, 82, 82, 0.3);
+            border-radius: 10px;
+            color: #ff8a80;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔍 Deepfake Image Detector</h1>
+        <p>Upload an image to check whether it's <strong>Real</strong> or <strong>AI-generated (Fake)</strong></p>
+    </header>
+
+    <div class="card">
+        <!-- Upload -->
+        <div class="upload-area" id="uploadArea">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            <p>Drag &amp; drop an image here or <span>browse</span></p>
+            <input type="file" id="fileInput" accept="image/*" />
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-container" id="previewContainer">
+            <img id="previewImage" src="" alt="Preview" />
+            <div class="file-name" id="fileName"></div>
+        </div>
+
+        <!-- Analyze button -->
+        <button class="btn" id="analyzeBtn" disabled>Analyze Image</button>
+
+        <!-- Loader -->
+        <div class="loader" id="loader"></div>
+
+        <!-- Error -->
+        <div class="error-msg" id="errorMsg"></div>
+
+        <!-- Result -->
+        <div class="result" id="result">
+            <div class="result-label" id="resultLabel"></div>
+            <div class="confidence" id="confidence"></div>
+            <div class="prob-bars">
+                <div class="prob-row">
+                    <div class="prob-name">Real</div>
+                    <div class="prob-track"><div class="prob-fill real-bar" id="realBar"></div></div>
+                    <div class="prob-val" id="realVal">0%</div>
+                </div>
+                <div class="prob-row">
+                    <div class="prob-name">Fake</div>
+                    <div class="prob-track"><div class="prob-fill fake-bar" id="fakeBar"></div></div>
+                    <div class="prob-val" id="fakeVal">0%</div>
+                </div>
+            </div>
+            <div class="reset-link" id="resetBtn">↻ Try another image</div>
+        </div>
+    </div>
+
+    <footer>Deepfake Detector &mdash; ResNet-18 Based CNN Classifier</footer>
+
+    <script>
+        const uploadArea  = document.getElementById('uploadArea');
+        const fileInput   = document.getElementById('fileInput');
+        const previewCont = document.getElementById('previewContainer');
+        const previewImg  = document.getElementById('previewImage');
+        const fileNameEl  = document.getElementById('fileName');
+        const analyzeBtn  = document.getElementById('analyzeBtn');
+        const loader      = document.getElementById('loader');
+        const errorMsg    = document.getElementById('errorMsg');
+        const resultDiv   = document.getElementById('result');
+        const resultLabel = document.getElementById('resultLabel');
+        const confidence  = document.getElementById('confidence');
+        const realBar     = document.getElementById('realBar');
+        const fakeBar     = document.getElementById('fakeBar');
+        const realVal     = document.getElementById('realVal');
+        const fakeVal     = document.getElementById('fakeVal');
+        const resetBtn    = document.getElementById('resetBtn');
+
+        let selectedFile = null;
+
+        // ── Drag & drop ──────────────────────────
+        uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+        uploadArea.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) { showError('Please upload an image file.'); return; }
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = e => {
+                previewImg.src = e.target.result;
+                previewCont.style.display = 'block';
+                fileNameEl.textContent = file.name;
+                analyzeBtn.disabled = false;
+                resultDiv.style.display = 'none';
+                errorMsg.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ── Analyze ──────────────────────────────
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            analyzeBtn.disabled = true;
+            loader.style.display = 'block';
+            resultDiv.style.display = 'none';
+            errorMsg.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            try {
+                const res = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.error) { showError(data.error); return; }
+
+                // Show result
+                const isReal = data.prediction === 'Real';
+                resultLabel.textContent = isReal ? '✅ Real Image' : '⚠️ Fake (AI-Generated)';
+                resultLabel.className = 'result-label ' + (isReal ? 'real' : 'fake');
+                confidence.textContent = `Confidence: ${data.confidence}%`;
+
+                realBar.style.width = data.probabilities.Real + '%';
+                fakeBar.style.width = data.probabilities.Fake + '%';
+                realVal.textContent = data.probabilities.Real + '%';
+                fakeVal.textContent = data.probabilities.Fake + '%';
+
+                resultDiv.style.display = 'block';
+            } catch (err) {
+                showError('Failed to connect to server. Is it running?');
+            } finally {
+                loader.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        // ── Reset ────────────────────────────────
+        resetBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            previewCont.style.display = 'none';
+            resultDiv.style.display = 'none';
+            errorMsg.style.display = 'none';
+            analyzeBtn.disabled = true;
+        });
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.style.display = 'block';
+            loader.style.display = 'none';
+            analyzeBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+
+# Dataset (too large for GitHub)
+Dataset/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
