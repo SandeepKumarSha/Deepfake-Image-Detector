@@ -3,81 +3,155 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deepfake Image Detector</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>ToonSpotter — Deepfake Image Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
+        :root {
+            --ink: #1e1b2e;
+            --bg-cream: #fff6d6;
+            --bg-dots: #ffe89e;
+            --card-bg: #ffffff;
+            --sky: #5ce1e6;
+            --blue: #4d96ff;
+            --yellow: #ffd93d;
+            --pink: #ff6b9d;
+            --mint: #4ade80;
+            --coral: #ff595e;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(var(--bg-dots) 2.5px, transparent 2.5px);
+            background-size: 24px 24px;
             min-height: 100vh;
-            color: #e0e0e0;
+            color: var(--ink);
             display: flex;
             flex-direction: column;
             align-items: center;
+            padding: 20px 16px;
+        }
+
+        /* ── Floating Comic Decorations ──────────────── */
+        .badge-tag {
+            display: inline-block;
+            background: var(--yellow);
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            transform: rotate(-2deg);
+            margin-bottom: 14px;
         }
 
         /* ── Header ─────────────────────────────────── */
         header {
             text-align: center;
-            padding: 50px 20px 30px;
+            padding: 20px 10px 26px;
+            max-width: 620px;
         }
         header h1 {
-            font-size: 2.4rem;
-            font-weight: 800;
-            background: linear-gradient(90deg, #00d2ff, #3a7bd5, #ff6fd8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.9rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.1;
+            margin-bottom: 12px;
+            text-shadow: 3px 3px 0 var(--sky);
+        }
+        header h1 .highlight {
+            display: inline-block;
+            background: var(--pink);
+            color: #fff;
+            padding: 2px 14px;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            box-shadow: 4px 4px 0 var(--ink);
+            text-shadow: none;
+            transform: rotate(1.5deg);
         }
         header p {
-            font-size: 1rem;
-            color: #9e9eb8;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #3d3852;
+            background: #fff;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            padding: 10px 18px;
+            box-shadow: 4px 4px 0 var(--ink);
+            display: inline-block;
         }
 
-        /* ── Card ────────────────────────────────────── */
+        /* ── Main Cartoon Card ───────────────────────── */
         .card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 40px;
-            width: 90%;
+            background: var(--card-bg);
+            border: 4px solid var(--ink);
+            border-radius: 28px;
+            padding: 32px;
+            width: 100%;
             max-width: 560px;
-            margin-bottom: 40px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin-bottom: 28px;
+            box-shadow: 10px 10px 0 var(--ink);
+            position: relative;
         }
 
         /* ── Upload Area ─────────────────────────────── */
         .upload-area {
-            border: 2px dashed rgba(255, 255, 255, 0.2);
-            border-radius: 16px;
-            padding: 50px 20px;
+            background: #f0f9ff;
+            border: 3.5px dashed var(--ink);
+            border-radius: 22px;
+            padding: 42px 20px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
             position: relative;
             overflow: hidden;
         }
         .upload-area:hover, .upload-area.drag-over {
-            border-color: #3a7bd5;
-            background: rgba(58, 123, 213, 0.08);
+            background: #dff4ff;
+            transform: scale(1.02) rotate(-0.5deg);
         }
-        .upload-area svg {
-            width: 48px;
-            height: 48px;
-            fill: #3a7bd5;
-            margin-bottom: 12px;
+        .upload-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 12px;
+            background: var(--yellow);
+            border: 3px solid var(--ink);
+            border-radius: 20px;
+            box-shadow: 4px 4px 0 var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(-4deg);
+            transition: transform 0.2s ease;
+        }
+        .upload-area:hover .upload-icon {
+            transform: rotate(4deg) scale(1.08);
+        }
+        .upload-icon svg {
+            width: 38px;
+            height: 38px;
+            fill: var(--ink);
         }
         .upload-area p {
-            font-size: 0.95rem;
-            color: #9e9eb8;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
         }
         .upload-area p span {
-            color: #3a7bd5;
-            font-weight: 600;
-            text-decoration: underline;
+            display: inline-block;
+            background: var(--sky);
+            border: 2px solid var(--ink);
+            border-radius: 8px;
+            padding: 1px 8px;
+            margin-left: 4px;
+            box-shadow: 2px 2px 0 var(--ink);
         }
         .upload-area input[type="file"] {
             position: absolute;
@@ -89,73 +163,135 @@
         /* ── Preview ─────────────────────────────────── */
         .preview-container {
             display: none;
-            margin-top: 24px;
+            margin-top: 22px;
             text-align: center;
+            background: var(--bg-cream);
+            border: 3px solid var(--ink);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 5px 5px 0 var(--ink);
         }
         .preview-container img {
             max-width: 100%;
-            max-height: 300px;
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
+            max-height: 280px;
+            border-radius: 14px;
+            border: 3px solid var(--ink);
+            background: #fff;
         }
         .file-name {
             margin-top: 10px;
-            font-size: 0.85rem;
-            color: #9e9eb8;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--ink);
+            background: #fff;
+            display: inline-block;
+            padding: 4px 12px;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
         }
 
-        /* ── Button ──────────────────────────────────── */
+        /* ── Cartoon Button ──────────────────────────── */
         .btn {
             display: block;
             width: 100%;
-            margin-top: 24px;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
+            margin-top: 22px;
+            padding: 15px 20px;
+            border: 3.5px solid var(--ink);
+            border-radius: 18px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
             cursor: pointer;
-            transition: all 0.3s;
-            color: #fff;
-            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            color: var(--ink);
+            background: var(--yellow);
+            box-shadow: 5px 5px 0 var(--ink);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
         }
-        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn:hover:not(:disabled) {
+            background: #ffe15c;
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0 var(--ink);
+        }
+        .btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
         .btn:disabled {
-            opacity: 0.4;
+            background: #e2e0eb;
+            color: #7d7991;
             cursor: not-allowed;
-            transform: none;
+            box-shadow: 3px 3px 0 var(--ink);
         }
 
-        /* ── Loader ──────────────────────────────────── */
-        .loader {
+        /* ── Cartoon Loader ──────────────────────────── */
+        .loader-wrap {
             display: none;
-            margin: 24px auto 0;
-            width: 40px; height: 40px;
-            border: 4px solid rgba(255,255,255,0.1);
-            border-top-color: #3a7bd5;
+            margin-top: 22px;
+            text-align: center;
+        }
+        .loader {
+            margin: 0 auto 10px;
+            width: 46px;
+            height: 46px;
+            border: 5px solid var(--ink);
+            border-top-color: var(--pink);
+            border-right-color: var(--sky);
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            animation: spin 0.75s linear infinite;
+        }
+        .loader-text {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--ink);
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ── Result ──────────────────────────────────── */
+        /* ── Result Speech Card ──────────────────────── */
         .result {
             display: none;
-            margin-top: 28px;
+            margin-top: 26px;
             text-align: center;
+            background: #fafafa;
+            border: 3.5px solid var(--ink);
+            border-radius: 22px;
+            padding: 22px 20px;
+            box-shadow: 6px 6px 0 var(--ink);
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
         .result-label {
-            font-size: 1.5rem;
+            display: inline-block;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.65rem;
             font-weight: 700;
-            margin-bottom: 6px;
+            padding: 8px 20px;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            box-shadow: 4px 4px 0 var(--ink);
+            margin-bottom: 12px;
+            transform: rotate(-1deg);
         }
-        .result-label.real { color: #00e676; }
-        .result-label.fake { color: #ff5252; }
+        .result-label.real {
+            background: var(--mint);
+            color: var(--ink);
+        }
+        .result-label.fake {
+            background: var(--coral);
+            color: #ffffff;
+        }
 
         .confidence {
-            font-size: 1rem;
-            color: #bdbdbd;
-            margin-bottom: 20px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 18px;
         }
 
         /* Probability bars */
@@ -163,93 +299,133 @@
         .prob-row {
             display: flex;
             align-items: center;
-            margin-bottom: 10px;
-            gap: 12px;
+            margin-bottom: 12px;
+            gap: 10px;
         }
         .prob-name {
-            width: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            width: 54px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
             text-align: right;
+            color: var(--ink);
         }
         .prob-track {
             flex: 1;
-            height: 12px;
-            background: rgba(255,255,255,0.08);
-            border-radius: 6px;
+            height: 20px;
+            background: #e9e7f2;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
             overflow: hidden;
         }
         .prob-fill {
             height: 100%;
-            border-radius: 6px;
-            transition: width 0.6s ease;
+            width: 0%;
+            border-right: 3px solid var(--ink);
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .prob-fill.real-bar { background: linear-gradient(90deg, #00e676, #69f0ae); }
-        .prob-fill.fake-bar { background: linear-gradient(90deg, #ff5252, #ff8a80); }
+        .prob-fill.real-bar { background: var(--mint); }
+        .prob-fill.fake-bar { background: var(--coral); }
         .prob-val {
-            width: 55px;
-            font-size: 0.85rem;
-            color: #bdbdbd;
+            width: 58px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-align: left;
+            color: var(--ink);
         }
 
-        /* ── Reset link ──────────────────────────────── */
+        /* ── Reset button ────────────────────────────── */
         .reset-link {
             display: inline-block;
-            margin-top: 20px;
-            color: #3a7bd5;
-            font-size: 0.9rem;
-            font-weight: 600;
+            margin-top: 14px;
+            padding: 8px 18px;
+            background: var(--sky);
+            color: var(--ink);
+            border: 3px solid var(--ink);
+            border-radius: 12px;
+            box-shadow: 3px 3px 0 var(--ink);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
             cursor: pointer;
-            text-decoration: underline;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
-
-        /* ── Footer ──────────────────────────────────── */
-        footer {
-            padding: 20px;
-            text-align: center;
-            font-size: 0.8rem;
-            color: #666;
+        .reset-link:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+        .reset-link:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink);
         }
 
         /* ── Error ───────────────────────────────────── */
         .error-msg {
             display: none;
             margin-top: 16px;
-            padding: 12px;
-            background: rgba(255, 82, 82, 0.15);
-            border: 1px solid rgba(255, 82, 82, 0.3);
-            border-radius: 10px;
-            color: #ff8a80;
-            font-size: 0.9rem;
+            padding: 12px 16px;
+            background: #ffe0e3;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            box-shadow: 4px 4px 0 var(--ink);
+            color: var(--ink);
+            font-size: 0.95rem;
+            font-weight: 800;
             text-align: center;
+        }
+
+        /* ── Footer ──────────────────────────────────── */
+        footer {
+            padding: 10px 18px;
+            background: #fff;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            box-shadow: 4px 4px 0 var(--ink);
+            text-align: center;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        @media (max-width: 520px) {
+            header h1 { font-size: 2.2rem; }
+            .card { padding: 22px 18px; }
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>🔍 Deepfake Image Detector</h1>
-        <p>Upload an image to check whether it's <strong>Real</strong> or <strong>AI-generated (Fake)</strong></p>
+        <div class="badge-tag">🕵️‍♂️ AI DETECTIVE LAB</div>
+        <h1>Deepfake <span class="highlight">Detector!</span></h1>
+        <p>Drop any pic below to see if it's <strong>Real</strong> or <strong>AI-Fake</strong>!</p>
     </header>
 
     <div class="card">
         <!-- Upload -->
         <div class="upload-area" id="uploadArea">
-            <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
-            <p>Drag &amp; drop an image here or <span>browse</span></p>
+            <div class="upload-icon">
+                <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            </div>
+            <p>Drag &amp; drop an image or <span>Browse</span></p>
             <input type="file" id="fileInput" accept="image/*" />
         </div>
 
         <!-- Preview -->
         <div class="preview-container" id="previewContainer">
             <img id="previewImage" src="" alt="Preview" />
-            <div class="file-name" id="fileName"></div>
+            <div><div class="file-name" id="fileName"></div></div>
         </div>
 
         <!-- Analyze button -->
-        <button class="btn" id="analyzeBtn" disabled>Analyze Image</button>
+        <button class="btn" id="analyzeBtn" disabled>🔍 Inspect Image!</button>
 
         <!-- Loader -->
-        <div class="loader" id="loader"></div>
+        <div class="loader-wrap" id="loader">
+            <div class="loader"></div>
+            <div class="loader-text">Scanning pixels...</div>
+        </div>
 
         <!-- Error -->
         <div class="error-msg" id="errorMsg"></div>
@@ -270,11 +446,11 @@
                     <div class="prob-val" id="fakeVal">0%</div>
                 </div>
             </div>
-            <div class="reset-link" id="resetBtn">↻ Try another image</div>
+            <button class="reset-link" id="resetBtn" type="button">↻ Try Another Pic!</button>
         </div>
     </div>
 
-    <footer>Deepfake Detector &mdash; ResNet-18 Based CNN Classifier</footer>
+    <footer>⚡ Powered by ResNet-18 &amp; ONNX Runtime</footer>
 
     <script>
         const uploadArea  = document.getElementById('uploadArea');
@@ -308,13 +484,13 @@
         fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
 
         function handleFile(file) {
-            if (!file.type.startsWith('image/')) { showError('Please upload an image file.'); return; }
+            if (!file.type.startsWith('image/')) { showError('Oops! Please upload an image file.'); return; }
             selectedFile = file;
             const reader = new FileReader();
             reader.onload = e => {
                 previewImg.src = e.target.result;
                 previewCont.style.display = 'block';
-                fileNameEl.textContent = file.name;
+                fileNameEl.textContent = '🖼️ ' + file.name;
                 analyzeBtn.disabled = false;
                 resultDiv.style.display = 'none';
                 errorMsg.style.display = 'none';
@@ -339,9 +515,8 @@
 
                 if (data.error) { showError(data.error); return; }
 
-                // Show result
                 const isReal = data.prediction === 'Real';
-                resultLabel.textContent = isReal ? '✅ Real Image' : '⚠️ Fake (AI-Generated)';
+                resultLabel.textContent = isReal ? '🎉 100% REAL!' : '🚨 BUSTED! FAKE!';
                 resultLabel.className = 'result-label ' + (isReal ? 'real' : 'fake');
                 confidence.textContent = `Confidence: ${data.confidence}%`;
 
@@ -352,7 +527,7 @@
 
                 resultDiv.style.display = 'block';
             } catch (err) {
-                showError('Failed to connect to server. Is it running?');
+                showError('Uh-oh! Could not reach the server.');
             } finally {
                 loader.style.display = 'none';
                 analyzeBtn.disabled = false;
@@ -366,6 +541,8 @@
             previewCont.style.display = 'none';
             resultDiv.style.display = 'none';
             errorMsg.style.display = 'none';
+            realBar.style.width = '0%';
+            fakeBar.style.width = '0%';
             analyzeBtn.disabled = true;
         });
 
