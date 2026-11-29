@@ -1,5 +1,8 @@
 *.ipynb
 *.zip
+*.pth
+train.py
+evaluation_metrics.png
 dataset/
 Dataset/
 data/
