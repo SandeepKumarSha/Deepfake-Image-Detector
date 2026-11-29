@@ -1,0 +1,8 @@
+*.ipynb
+*.zip
+dataset/
+Dataset/
+data/
+__pycache__/
+.git/
+venv/
